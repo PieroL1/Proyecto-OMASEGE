@@ -1,0 +1,243 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/plantilla/plantilla.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:an="http://java.sun.com/jsf/composite/componentes"
+                xmlns:f="jakarta.faces.core">
+    <f:metadata>
+        <!-- Al entrar: carga TODAS las FINALIZADAS y deja filtros en null -->
+        <f:viewAction action="#{busController.doIniciarVistaFinalizadas()}"/>
+    </f:metadata>
+
+    <ui:define name="content">
+        <div align="center" class="card-titulo mb-1">Lista de Asignaciones Finalizadas</div>
+
+        <h:form id="frmPrincipal" class="form-horizontal h-100">
+            <p:growl id="growl" showDetail="true" life="4000" />
+
+            <p:outputPanel id="divPrincipal" class="card-contenido" layout="block">
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE SUPERIOR: FILTROS POR MES Y AÑO                  -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngFiltroFinalizadas" rendered="#{!busController.blnDetalleAsignacionVer}">
+                    <an:seccion cabLabel="Búsqueda por Fecha" />
+
+                    <!-- FILTRO POR MES -->
+                    <an:input cabValue="Seleccionar mes"
+                              comType="select"
+                              conId="cmbMesFiltro"
+                              conLen="col-lg-3"
+                              conTooltip="Seleccione el mes"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.mesFiltroAsignacion}">
+
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue=""/>
+                        <f:selectItem itemLabel="ENERO" itemValue="1"/>
+                        <f:selectItem itemLabel="FEBRERO" itemValue="2"/>
+                        <f:selectItem itemLabel="MARZO" itemValue="3"/>
+                        <f:selectItem itemLabel="ABRIL" itemValue="4"/>
+                        <f:selectItem itemLabel="MAYO" itemValue="5"/>
+                        <f:selectItem itemLabel="JUNIO" itemValue="6"/>
+                        <f:selectItem itemLabel="JULIO" itemValue="7"/>
+                        <f:selectItem itemLabel="AGOSTO" itemValue="8"/>
+                        <f:selectItem itemLabel="SEPTIEMBRE" itemValue="9"/>
+                        <f:selectItem itemLabel="OCTUBRE" itemValue="10"/>
+                        <f:selectItem itemLabel="NOVIEMBRE" itemValue="11"/>
+                        <f:selectItem itemLabel="DICIEMBRE" itemValue="12"/>
+
+                        <p:ajax event="change"
+                                listener="#{busController.doFiltrarFinalizadasPorMesAnio}"
+                                update="frmPrincipal:pngListaFinalizadas frmPrincipal:growl"/>
+                    </an:input>
+
+                    <!-- FILTRO POR AÑO -->
+                    <an:input cabValue="Seleccionar año"
+                              comType="select"
+                              conId="cmbAnioFiltro"
+                              conLen="col-lg-3"
+                              conTooltip="Seleccione el año"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.anioFiltroAsignacion}">
+
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue=""/>
+                        <f:selectItems value="#{busController.listaAniosAsignacion}" />
+
+                        <p:ajax event="change"
+                                listener="#{busController.doFiltrarFinalizadasPorMesAnio}"
+                                update="frmPrincipal:pngListaFinalizadas frmPrincipal:growl"/>
+                    </an:input>
+
+                </h:panelGroup>
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE INFERIOR: TABLA DE ASIGNACIONES FINALIZADAS      -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngListaFinalizadas" rendered="#{!busController.blnDetalleAsignacionVer}">
+                    <an:seccion comType="1" cabLabel="Lista | Asignaciones Finalizadas" />
+
+                    <div style="width:100%; height:1px; background:#ffffff; margin:20px 0;"></div>
+
+                    <an:table id="cdtFinalizadas"
+                              cabId="dtFinalizadas"
+                              cabValue="#{busController.lstAsignaciones}"
+                              cabPaginator="false">
+
+                        <p:column width="50" headerText="Nro">
+                            <an:celda comType="indice"
+                                      optValue="#{row+1}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="80" headerText="Acciones" class="text-center">
+                            <an:button cmdType="link"
+                                       cmdID="lnkVerDetalleFin"
+                                       cmdIcon="fa fa-eye"
+                                       cmdTooltip="Ver detalle"
+                                       cmdImmediate="true"
+                                       cmdAction="#{busController.doVerDetalleAsignacionFinalizada(registro)}"
+                                       cmdUpdate="frmPrincipal:divPrincipal"/>
+                        </p:column>
+
+                        <p:column width="140" headerText="Estado">
+                            <an:celda comType="estado"
+                                      optValue="#{registro.estadoAsignacion}"
+                                      txtActivo="#{registro.estadoAsignacion eq 'FINALIZADO' ? 'FALSE' : 'TRUE'}"
+                                      comAlign="text-center"
+                                      txtClass="text-uppercase"/>
+                        </p:column>
+
+                        <p:column width="220" headerText="Solicitante">
+                            <an:celda optValue="#{registro.ejbBsMsgSolicitud.ejbBsDrtPersonanatural.nombre} #{registro.ejbBsMsgSolicitud.ejbBsDrtPersonanatural.apPaterno}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="160" headerText="Fecha Fin">
+                            <an:celda comType="fecha"
+                                      optValue="#{registro.fechaFin}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="160" headerText="Bus">
+                            <an:celda optValue="#{registro.ejbBsMsgBus.placa}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="200" headerText="Conductor">
+                            <an:celda optValue="#{registro.ejbBsMsgConductor.drtPersonanatural.nombre}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="220" headerText="Destino">
+                            <an:celda optValue="#{registro.ejbBsMsgSolicitud.destino}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <f:facet name="footer"/>
+                    </an:table>
+                </h:panelGroup>
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE: VER DETALLE ASIGNACIÓN FINALIZADA               -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngDetalleFinalizadaVer" rendered="#{busController.blnDetalleAsignacionVer}">
+
+                    <an:seccion cabLabel="Detalle de Asignación Finalizada">
+                        <an:button cmdValue="Volver"
+                                   cmdAction="#{busController.doVolverDesdeDetalleFinalizadas}"
+                                   cmdTooltip="Volver a Lista"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-arrow-left"/>
+                    </an:seccion>
+
+                    
+
+                    <!-- SOLICITANTE -->
+                    <an:label cabValue="Nombre del solicitante"
+                              conLen="col-lg-6"
+                              conValue="#{busController.asignacionDetalle.ejbBsMsgSolicitud.ejbBsDrtPersonanatural.nombre}
+                              #{busController.asignacionDetalle.ejbBsMsgSolicitud.ejbBsDrtPersonanatural.apPaterno}
+                              #{busController.asignacionDetalle.ejbBsMsgSolicitud.ejbBsDrtPersonanatural.apMaterno}"/>
+
+                    <!-- CANTIDAD PASAJEROS -->
+                    <an:label cabValue="Cantidad de pasajeros"
+                              conLen="col-lg-3"
+                              conValue="#{busController.lblPasajerosVer}"/>
+
+                    <!-- BUS -->
+                    <an:label cabValue="Bus"
+                              conLen="col-lg-4"
+                              conValue="#{busController.asignacionDetalle.ejbBsMsgBus.modelo} - #{busController.asignacionDetalle.ejbBsMsgBus.placa}"/>
+
+                    <!-- CAPACIDAD BUS -->
+                    <an:label cabValue="Capacidad de bus"
+                              conLen="col-lg-2"
+                              conValue="#{busController.lblCapacidadBusVer}"/>
+
+                    <!-- CONDUCTOR -->
+                    <an:label cabValue="Conductor"
+                              conLen="col-lg-6"
+                              conValue="#{busController.asignacionDetalle.ejbBsMsgConductor.drtPersonanatural.nombre}
+                              #{busController.asignacionDetalle.ejbBsMsgConductor.drtPersonanatural.apPaterno}
+                              #{busController.asignacionDetalle.ejbBsMsgConductor.drtPersonanatural.apMaterno}"/>
+
+                    <!-- FECHA SOLICITADA -->
+                    <an:label cabValue="Fecha solicitada"
+                              conLen="col-lg-3"
+                              conValue="#{busController.asignacionDetalle.fechaAsignacion}"/>
+
+                    
+
+                    <!-- ESCUELA -->
+                    <an:label cabValue="Escuela"
+                              conLen="col-lg-4"
+                              conValue="#{busController.asignacionDetalle.ejbBsMsgSolicitud.apsEscuela.nombre}"/>
+
+                    <!-- DESTINO -->
+                    <an:label cabValue="Destino"
+                              conLen="col-lg-4"
+                              conValue="#{busController.asignacionDetalle.ejbBsMsgSolicitud.destino}"/>
+
+                    <!-- ===== LISTA DE PARTICIPANTES ===== -->
+                    <h:panelGroup rendered="#{not empty busController.lstParticipantesTemp}">
+                        <an:seccion comType="2" cabLabel="Lista de Participantes"/>
+
+                        <an:table id="cdtParticipantesDetalleFin"
+                                  cabId="dtParticipantesDetalleFin"
+                                  cabValue="#{busController.lstParticipantesTemp}"
+                                  cabPaginator="true">
+
+                            <p:column width="100" headerText="Código">
+                                <an:celda optValue="#{registro.codigo}" comAlign="text-center"/>
+                            </p:column>
+
+                            <p:column headerText="Nombre">
+                                <an:celda optValue="#{registro.encontrado ? (registro.nombre.concat(' ').concat(registro.apPaterno != null ? registro.apPaterno : '').concat(' ').concat(registro.apMaterno != null ? registro.apMaterno : '')) : 'No encontrado en BD'}" 
+                                          comAlign="text-left"/>
+                            </p:column>
+
+                            <p:column width="120" headerText="Estado">
+                                <an:celda comType="estado"
+                                          optValue="#{registro.encontrado ? 'ENCONTRADO' : 'NO ENCONTRADO'}"
+                                          txtActivo="#{registro.encontrado ? 'TRUE' : 'FALSE'}"
+                                          comAlign="text-center"/>
+                            </p:column>
+
+                            <f:facet name="footer"/>
+                        </an:table>
+                    </h:panelGroup>
+
+                </h:panelGroup>
+
+            </p:outputPanel>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,230 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:an="http://java.sun.com/jsf/composite/componentes"
+      xmlns:p="http://primefaces.org/ui">
+    <f:metadata>
+        <f:viewAction action="#{generalController.doIniciarAplicacion()}"/>
+    </f:metadata>
+    <h:head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+        <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+        <title>#{generalController.modulo.titulo}</title>
+        <link rel="icon" type="image/x-icon" href="${facesContext.externalContext.requestContextPath}/resources/images/favicon.png"/>
+        <!-- Font Awesome -->
+        <h:outputStylesheet library="webjars" name="font-awesome/6.5.1/css/fontawesome.css" />
+        <!-- Bootstrap core CSS -->
+        <h:outputStylesheet library="webjars" name="bootstrap/5.3.2/css/bootstrap.css"/>
+        <!-- Bootstrap icons CSS -->
+        <h:outputStylesheet library="webjars" name="bootstrap-icons/1.11.3/font/bootstrap-icons.css"/>
+        <!-- Material Design Bootstrap CSS -->
+        <h:outputStylesheet library="webjars" name="mdbootstrap/4.20.0/css/mdb.css"/>
+        <!-- Labl Flotante CSS -->
+        <h:outputStylesheet library="css" name="label-flotante.css"/>
+        <!-- Plantilla udemsi CSS -->
+        <h:outputStylesheet library="css" name="plantilla-udemsi.css"/>
+        <!-- Udemsi CSS -->
+        <h:outputStylesheet library="css" name="udemsi.css"/>
+        <style>
+            :root {
+                --colorModuloClaro: #{generalController.modulo.colorClaro};
+                --colorModuloOscuro: #{generalController.modulo.colorOscuro};
+            }
+        </style>
+    </h:head>
+    <h:body class="divBodyLogin" >
+        <p:growl id="messages" skipDetailIfEqualsSummary="true" sticky="false" life="4000"  />
+        <div class="container main-center main-login" >
+            <h:form id="frmLogueo" class="form-horizontal "  >
+                <!--panel principal -->
+                <h:panelGroup id="pgPrincipal" style=""  >
+                    <div align="center" class="mx-4"><p:graphicImage   name="images/logoUNS.png" class="img-responsive w-100" /></div>
+                    <div class="divLinea my-1"/>
+                    <div class="divLogueoModulo">#{generalController.modulo.nombre}</div>  
+                    <div class="divLogueoTitulo">LOGUEO</div>
+                    <!--Panel logueo de usuario -->
+                    <h:panelGroup id="pgLogueo" >
+                        <!--Nombre o codigo de usuario-->
+                        <div class="form-group row divLoginRow">
+                            <i class="fa fa-user-tie divLoginImagenRow p-0 d-flex justify-content-center align-items-center" style="font-size: 2rem;"/>
+                            <p:outputPanel class="form-label-group divLoginInput p-0" >
+                                <c:if test="#{generalController.modulo.intTipo eq 1}">
+                                    <p:inputText id="itUsuario" 
+                                                 value="#{generalController.usuario.strUsuario}" 
+                                                 placeholder="INGRESE CODIGO"
+                                                 required="true"
+                                                 maxlength="10" 
+                                                 onkeypress="return solonum(event);"
+                                                 class="form-control input-md w-100 input-float-login text-uppercase"
+                                                 requiredMessage="Debe ingresar el Código de estudiante"  >
+                                    </p:inputText>
+                                </c:if>
+                                <c:if test="#{generalController.modulo.intTipo ne 1}">
+                                    <p:inputText id="itUsuario" 
+                                                 value="#{generalController.usuario.strUsuario}" 
+                                                 required="true"
+                                                 placeholder="Ingrese Usuario" 
+                                                 maxlength="25" 
+                                                 class="form-control input-md w-100 input-float-login text-uppercase"
+                                                 requiredMessage="Debe ingresar el nombre de Usuario"  >
+                                    </p:inputText>
+                                </c:if>
+                                <p:tooltip  for="itUsuario" 
+                                            value="Ingrese #{generalController.modulo.intTipo==1 ? 'Código de Estudiante' : 'Nombre de Usuario'}" 
+                                            showEffect="clip" hideEffect="clip" position="bottom"/>
+                                <p:outputLabel for="itUsuario"  
+                                               value="INGRESE #{generalController.modulo.intTipo==1 ? 'CODIGO' : 'USUARIO'}" 
+                                               class="output-float-login" />
+                            </p:outputPanel>  
+                        </div>
+                        <!--Tarjeta o DNI del usuario-->
+                        <div class="form-group row divLoginRow">
+                            <i class="fa fa-id-card divLoginImagenRow p-0 d-flex justify-content-center align-items-center" style="font-size: 2rem;"/>
+                            <p:outputPanel class="form-label-group divLoginInput p-0" >
+                                <c:if test="#{generalController.modulo.intTipo==1}">
+                                    <p:inputText id="itSeguridad" 
+                                                 value="#{generalController.usuario.strSeguridad}" 
+                                                 required="true"
+                                                 placeholder="Ingrese DNI" 
+                                                 maxlength="10" 
+                                                 onkeypress="return solonum(event);"
+                                                 class="form-control input-md w-100 input-float-login text-uppercase"
+                                                 requiredMessage="Debe ingresar número de DNI">
+                                    </p:inputText>
+                                </c:if>
+                                <c:if test="#{generalController.modulo.intTipo==2}">
+                                    <p:inputText id="itSeguridad" 
+                                                 value="#{generalController.usuario.strSeguridad}" 
+                                                 required="true"
+                                                 placeholder="Ingrese IdCard" 
+                                                 maxlength="12" 
+                                                 onkeypress="return solonum(event);"
+                                                 class="form-control input-md w-100 input-float-login"
+                                                 requiredMessage="Debe ingresar número de Tarjeta">
+                                    </p:inputText>
+                                </c:if>
+                                <p:tooltip for="itSeguridad" 
+                                           value="Ingrese #{generalController.modulo.intTipo==1 ? 'Número de DNI' : 'Número de Tarjeta (IdCard)'}" 
+                                           showEffect="clip" hideEffect="clip" position="bottom"/>
+                                <p:outputLabel for="itSeguridad" 
+                                               value="INGRESE #{generalController.modulo.intTipo==1 ? 'DNI' : 'IDCARD'}"   
+                                               class="output-float-login" style="color: #{generalController.modulo.colorOscuro} ;" />
+                            </p:outputPanel>  
+                        </div>
+                        <!--Constraseña del usuario-->
+                        <div class="form-group row divLoginRow" style="position: relative;">
+                            <i class="fa fa-unlock-keyhole divLoginImagenRow p-0 d-flex justify-content-center align-items-center" style="font-size: 2rem;"/>
+                            <div class="form-label-group divLoginInput p-0">
+                                <h:panelGroup id="pgContraseña">
+                                    <div class="d-none d-md-block">
+                                        <p:keyboard password="#{!generalController.modulo.blnVerClave}"
+                                                    id="kbClave" 
+                                                    value="#{generalController.usuario.strClave}"
+                                                    placeholder="INGRESE CONTRASEÑA"
+                                                    maxlength="30"
+                                                    required="#{generalController.modulo.blnRequerido}" 
+                                                    requiredMessage="Debe ingresar su contraseña personal"
+                                                    closeLabel="Ocultar" 
+                                                    clearLabel="Borrar Todo" 
+                                                    title="TECLADO VIRTUAL" 
+                                                    backspaceLabel="Borrar"  
+                                                    layout="custom" 
+                                                    class="form-control teclado input-float-login"
+                                                    style=" text-transform: none !important;"
+                                                    onkeypress="if (event.keyCode === 13) {
+                                                                crAcceso();
+                                                                return false;
+                                                            }" 
+                                                    layoutTemplate="1234567890-close,qwertyuiop-shift,asdfghjkl-back,space-zxcvbnm-clear">
+                                            <p:ajax event="change" update="itClave"  listener="#{generalController.doRequerido(1)}"/>
+                                            <p:ajax event="keyup" update="itClave"  listener="#{generalController.doRequerido(1)}"/>
+                                        </p:keyboard>
+                                        <p:outputLabel value="INGRESE CONTRASEÑA" for="kbClave" class="output-float-login"  ></p:outputLabel>
+                                        <p:tooltip for="kbClave" value="Ingrese Contraseña de Usuario, puede usar el teclado virtual" showEffect="clip" hideEffect="clip" position="bottom"/>
+                                    </div>
+                                    <div class="d-block d-md-none">
+                                        <p:inputText id="itClave" 
+                                                     type="#{!generalController.modulo.blnVerClave ? 'password':'text'}"
+                                                     value="#{generalController.usuario.strClave}" 
+                                                     required="#{!generalController.modulo.blnRequerido}"
+                                                     placeholder="Ingrese IdCard" 
+                                                     maxlength="30" 
+                                                     onkeypress="if (event.keyCode === 13) {
+                                                                 rcAcceso();
+                                                                 return false;
+                                                             }" 
+                                                     class="form-control input-md w-100 input-float-login"
+                                                     requiredMessage="Debe ingresar su contraseña personal">
+                                            <p:ajax event="change" update="kbClave" listener="#{generalController.doRequerido(2)}" />
+                                            <p:ajax event="keyup" update="kbClave" listener="#{generalController.doRequerido(2)}" />
+                                        </p:inputText>
+                                        <p:tooltip id="toolClave2" for="itClave" value="Debe ingresar su contraseña personal" showEffect="clip" hideEffect="clip" position="bottom"/>
+                                        <p:outputLabel value="INGRESE CONTRASEÑA" for="itClave"  class="output-float-login" style="color: #{generalController.modulo.colorOscuro} ;" ></p:outputLabel>
+                                    </div>
+                                    <div style=" position: absolute; width: 40px; top: 2px; right: 6px; margin-right: -4px;" >
+                                        <an:button cmdIcon="fa-solid fa-eye fa-2x"
+                                                   rendered="#{!generalController.modulo.blnVerClave}"
+                                                   cmdImmediate="true"
+                                                   cmdClass="bntIconsMensaje"
+                                                   cmdUpdate="frmLogueo:pgContraseña"
+                                                   cmdListener="#{generalController.doMostrarClave(generalController.modulo)}"
+                                                   cmdTooltip="Mostrar Constraseña"/>
+                                        <an:button cmdIcon="fa fa-eye-slash fa-2x"
+                                                   rendered="#{generalController.modulo.blnVerClave}"
+                                                   cmdImmediate="true"
+                                                   cmdClass="bntIconsMensaje"
+                                                   cmdUpdate="frmLogueo:pgContraseña"
+                                                   cmdListener="#{generalController.doMostrarClave(generalController.modulo)}"
+                                                   cmdTooltip="Ocultar Constraseña"/>
+                                    </div>
+                                </h:panelGroup>
+                            </div>
+                        </div>
+                        <!--Boton de acceso--> 
+                        <an:button cmdID="crAcceso" cmdType="remote" cmdAction="#{generalController.doLogueo()}"/>
+                        <an:button cmdValue="VALIDAR ACCESO"
+                                   cmdAction="#{generalController.doLogueo()}"
+                                   cmdStyle="height: 60px !important; background: #16578f !important;"
+                                   cmdClass="bntIconsMedio w-100"
+                                   cmdTooltip="Click para validar datos"/>
+                    </h:panelGroup>
+                    <!--Pie del logueo -->
+                    <div class="divLogueoPie text-end">
+                        <h:outputText id="labelPie" value="#{generalController.strServidor[generalController.modulo.intServidor]}@UDEMSI Vr. #{generalController.modulo.version}" />
+                        <p:tooltip id="toolTipPie" for="labelPie"  value="Unidad de Desarrollo, Evaluación y Mantenimiento de Sistemas de Información" showEffect="clip" hideEffect="clip" position="bottom"/>
+                    </div>  
+                </h:panelGroup>
+            </h:form>
+        </div>
+        <p:dialog widgetVar="dlgProcesando" 
+                  modal="true" 
+                  draggable="false" 
+                  closable="false" 
+                  class="dialogSinCabecera"
+                  appendTo="@(body)"
+                  resizable="false">
+            <div style="text-align: center; color: White; font-family: tahoma" class="m-3">
+                Procesando...
+                <br></br>
+                <p:graphicImage name="images/procesando.svg" width="30%" height="30%" />
+                <br></br>
+                Espere un momento por favor
+            </div>
+        </p:dialog> 
+        <!-- ///////////////JAVASCRIPTS//////////-->
+        <!--fontawesome-->
+        <h:outputScript name="webjars/font-awesome/6.5.1/js/fontawesome.js"/>
+        <h:outputScript name="webjars/font-awesome/6.5.1/js/solid.js"/>
+        <!--bootstrap-->
+        <h:outputScript name="webjars/bootstrap/5.3.2/js/bootstrap.bundle.js"/>
+        <!--Plantilla udemsi functions--> 
+        <h:outputScript name="js/plantilla-udemsi.js"/>
+        <!--Udemsi functions--> 
+        <h:outputScript name="js/udemsi.js"/>
+    </h:body>
+</html>

@@ -1,0 +1,337 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/plantilla/plantilla.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:an="http://java.sun.com/jsf/composite/componentes"
+                xmlns:f="jakarta.faces.core">
+    <f:metadata>
+        <f:viewAction action="#{busController.doIniciarRegistroConductores()}"/>
+    </f:metadata>
+    <ui:define name="content">
+        <div align="center" class="card-titulo mb-1">Registro de Conductores</div>
+        <h:form id="frmPrincipal" class="form-horizontal h-100"  >
+            <p:growl id="growl" showDetail="true" life="4000" />
+
+            <p:outputPanel id="divPrincipal" class="card-contenido" layout="block">
+                <!-- ======================================================= -->
+                <!-- BLOQUE 2       -->
+                <!-- ======================================================= -->
+
+                <h:panelGroup id="pngListaRegistroCond" rendered="#{busController.blnListaRegistroCond}">
+                    <an:seccion comType="1" cabLabel="Conductores">
+
+                        <an:button cmdValue="Nuevo"
+                                   cmdAction="#{busController.doBloqueRegistroUsu}"
+                                   cmdTooltip="Registrar Conductor"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-plus"/>
+                    </an:seccion>
+
+                    <div style="width:100%; height:1px; background:#ffffff; margin:20px 0;"></div>
+
+                    <!--muestra de tabla y opciones de tabla-->
+                    <an:table id="cdtConductores"
+                              cabId="dtConductores"
+                              cabValue="#{busController.lstConductores}"
+                              cabPaginator="false">
+                        <p:column  width="50" headerText="Nro" ><an:celda comType="indice" optValue="#{row+1}" comAlign="text-center"/> </p:column>
+
+                        <p:column  width="80" headerText="Acciones" class="text-center" >
+                            <an:button cmdType="link"
+                                       cmdID="lnkEditCond"
+                                       cmdIcon="fa fa-edit"
+                                       cmdTooltip="Editar"
+                                       cmdImmediate="true"
+                                       cmdAction="#{busController.doEditarConductor(registro)}"
+                                       cmdUpdate="frmPrincipal:divPrincipal"/>
+                        </p:column>
+
+                        <p:column width="150" headerText="Nombres">
+                            <an:celda optValue="#{registro.drtPersonanatural.nombre}" comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="150" headerText="Apellidos">
+                            <an:celda optValue="#{registro.drtPersonanatural.apPaterno} #{registro.drtPersonanatural.apMaterno}" comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="120" headerText="Estado">
+                            <an:celda comType="estado"
+                                      optValue="#{registro.estado}"
+                                      txtActivo="#{registro.estado eq 'disponible' ? 'TRUE' : 'FALSE'}"
+                                      comAlign="text-center"
+                                      txtClass="text-uppercase"/>
+                        </p:column>
+
+                        <p:column width="150" headerText="Licencia">
+                            <an:celda optValue="#{registro.licencia}" comAlign="text-center"/>
+                        </p:column>
+                        <!-- VIGENCIA LICENCIA -->
+                        <p:column width="160" headerText="Vigencia Licencia">
+                            <an:celda optValue="#{registro.vigenciaLicencia}" comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- ESTADO LICENCIA -->
+                        <p:column width="140" headerText="Estado Licencia">
+                            <an:celda
+                                comType="estado"
+                                optValue="#{registro.estadoLicencia}"
+                                txtActivo="#{registro.estadoLicencia eq 'ACTIVO' ? 'TRUE' : 'FALSE'}"
+                                comAlign="text-center"
+                                txtClass="text-uppercase"/>
+                        </p:column>
+                        <f:facet name="footer"/>
+                    </an:table>
+                </h:panelGroup>
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE 3       -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngRegisCond" rendered="#{busController.blnBusquedaUsuario}">
+                    <an:seccion cabLabel="Busqueda de Usuario">
+                        
+                        <an:button 
+                            cmdValue="Buscar"
+                            cmdTooltip="Buscar Operacion"
+                            cmdIcon="fa fa-search-plus"
+                            cmdType="menu"
+                            cmdImmediate="true"
+                            cmdUpdate="frmPrincipal:pngRegisCond frmPrincipal:pngProvisional"
+                            smValue1="DNI"
+                            smAction1="#{busController.doBuscarPorDni}"
+                            smValue2="Nombre"
+                            smAction2="#{busController.doBuscarPorNombre}"/>
+                        
+                        
+                    </an:seccion>
+
+                    <!-- INPUT BUSQUEDA -->
+                    <an:input id="inpBusqueda"
+                              cabValue="Usuario"
+                              conId="txtUsuarioBusqueda"
+                              conValue="#{busController.strValor}"
+                              conLen="col-lg-4"
+                              opClass="d-flex"
+                              conClass="textoButton"
+                              conTooltip="Ingrese usuario y presione ENTER"
+                              conRequired="false">
+
+                        <f:facet name="extras">
+                            <an:button cmdType="exec"
+                                       cmdID="btBuscarPersona"
+                                       cmdIcon="fa fa-search"
+                                       cmdValue=""
+                                       cmdImmediate="true"
+                                       cmdOnStart=""
+                                       cmdOnComplete=""
+                                       cmdAction="#{busController.doEjecutarBusquedaPersona}"
+                                       cmdUpdate="frmPrincipal:pngRegisCond frmPrincipal:pngProvisional"/>
+                        </f:facet>
+                    </an:input>
+                    
+                    <h:panelGroup id="pngComboUsuarios" rendered="#{busController.blnMostrarComboUsuarios}">
+    <!-- COMBO RESULTADOS -->
+                    <an:input cabValue="Seleccionar Usuario"
+                              comType="select"
+                              conId="cmbPersonas"
+                              conValue="#{busController.idDirSeleccionado}"
+                              conConverter="false"
+                              conLen="col-lg-4"
+                              conTooltip="Seleccione una opción"
+                              conRequired="false">
+
+                        <f:selectItems value="#{busController.lstPersonasEncontradas}"
+                                       var="p"
+                                       itemValue="#{p.idDir}"
+                                       itemLabel="#{p.apPaterno} #{p.apMaterno}, #{p.nombre}"/>
+
+
+                        <p:ajax event="change"
+                                listener="#{busController.doSeleccionarPersona}"
+                                update="frmPrincipal:divPrincipal"/>
+                    </an:input>
+</h:panelGroup>
+                    
+                </h:panelGroup>
+                
+                
+
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE 4  Guardar Nuevo     -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngProvisional" rendered="#{busController.blnGuardadoCond}">
+
+                    <an:seccion cabLabel="Registro de conductor">
+                        <an:button cmdValue="Guardar"
+                                   cmdAction="#{busController.doGuardarConductor}"
+                                   cmdTooltip="Guardar Registro"
+                                   cmdImmediate="false"
+                                   cmdUpdate="frmPrincipal:divPrincipal frmPrincipal:growl"
+                                   cmdIcon="fa fa-save"/>
+
+
+                        <an:button cmdValue="Cancelar"
+                                   cmdAction="#{busController.doIniciarPagina()}"
+                                   cmdTooltip="Cancelar Registro"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-times"/>
+                    </an:seccion>
+                    <!--para ingreso de fechas-->
+                    <!--para mostrar datos sin ingreso-->
+                    <an:label cabValue="Nombres"   conLen="col-lg-4" conValue="#{busController.txtNombres}"/>
+                    <an:label cabValue="Apellidos" conLen="col-lg-4" conValue="#{busController.txtApellidos}"/>
+                    <an:label cabValue="DNI"      conLen="col-lg-2" conValue="#{busController.txtDni}"/>
+
+
+                    <an:input cabValue="Licencia"
+                              conId="txtLicencia"
+                              conLen="col-lg-4"
+                              conValue="#{busController.clsMsgConductor.licencia}"
+                              conRequired="false"/>
+
+
+                    <!-- ESTADO CONDUCTOR (FIJO EN REGISTRO) -->
+                    <an:label cabValue="Estado Conductor"
+                              conLen="col-lg-4"
+                              conValue="DISPONIBLE"
+                              conClass="text-uppercase"/>
+
+
+                    <!-- VIGENCIA LICENCIA -->
+                    <an:input comType="fecha"
+                              cabValue="Vigencia Licencia"
+                              conId="dtVigenciaLicencia"
+                              conLen="col-lg-3"
+                              conValue="#{busController.clsMsgConductor.vigenciaLicencia}"
+                              conTooltip="Fecha de vencimiento de la licencia"/>
+
+                    <!-- ESTADO LICENCIA (FIJO EN REGISTRO) -->
+                    <an:label cabValue="Estado Licencia"
+                              conLen="col-lg-3"
+                              conValue="ACTIVO"
+                              conClass="text-uppercase"/>
+
+
+                    <!-- CATEGORIA LICENCIA -->
+                    <an:input cabValue="Categoría Licencia"
+                              comType="select"
+                              conId="cmbCategoriaLicencia"
+                              conLen="col-lg-3"
+                              conTooltip="Seleccione la categoría de la licencia"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.clsMsgConductor.categoriaLicencia}">
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue=""/>
+                        <f:selectItem itemLabel="A-IIa" itemValue="A-IIa"/>
+                        <f:selectItem itemLabel="A-IIb" itemValue="A-IIb"/>
+                        <f:selectItem itemLabel="A-IIIa" itemValue="A-IIIa"/>
+                    </an:input>
+
+                </h:panelGroup>
+                <!-- ======================================================= -->
+                <!-- BLOQUE EDITAR CONDUCTOR (NUEVO)                         -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngEditarCond" rendered="#{busController.blnEditarCond}">
+
+                    <an:seccion cabLabel="Edición de conductor">
+
+                        <!-- GUARDAR (luego conectamos al método real) -->
+                        <an:button cmdValue="Guardar"
+                                   cmdAction="#{busController.doActualizarConductor}"
+                                   cmdTooltip="Guardar cambios"
+                                   cmdImmediate="false"
+                                   cmdUpdate="frmPrincipal:divPrincipal frmPrincipal:growl"
+                                   cmdIcon="fa fa-save"/>
+
+                        <!-- CANCELAR -->
+                        <an:button cmdValue="Cancelar"
+                                   cmdAction="#{busController.doCancelarEdicionConductor}"
+                                   cmdTooltip="Cancelar edición"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-times"/>
+                    </an:seccion>
+
+                    <!-- LABELS SOLO LECTURA -->
+                    <an:label cabValue="Nombres"
+                              conLen="col-lg-4"
+                              conValue="#{busController.txtNombres}"/>
+
+                    <an:label cabValue="Apellidos"
+                              conLen="col-lg-4"
+                              conValue="#{busController.txtApellidos}"/>
+
+                    <an:label cabValue="DNI"
+                              conLen="col-lg-2"
+                              conValue="#{busController.txtDni}"/>
+
+                    <!-- INPUTS EDITABLES -->
+                    <an:input cabValue="Licencia"
+                              conId="txtLicenciaEdit"
+                              conLen="col-lg-4"
+                              conValue="#{busController.conductorEdit.licencia}"
+                              conRequired="false"/>
+                    <!-- ESTADO -->
+                    <an:input cabValue="Estado Conductor"
+                              comType="select"
+                              conId="cmbEstadoEdit"
+                              conLen="col-lg-4"
+                              conTooltip="Seleccione una opción"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.conductorEdit.estado}">
+                        <f:selectItem itemLabel="DISPONIBLE" itemValue="disponible"/>
+                        <f:selectItem itemLabel="ASIGNADO" itemValue="asignado"/>
+                        <f:selectItem itemLabel="INACTIVO" itemValue="inactivo"/>
+
+                    </an:input>
+
+                    <!-- VIGENCIA LICENCIA -->
+                    <an:input comType="fecha"
+                              cabValue="Vigencia Licencia"
+                              conId="dtVigenciaLicEdit"
+                              conLen="col-lg-3"
+                              conValue="#{busController.conductorEdit.vigenciaLicencia}"
+                              conTooltip="Fecha de vencimiento de la licencia"/>
+
+                    <!-- ESTADO LICENCIA (COMBO) -->
+                    <an:input cabValue="Estado Licencia"
+                              comType="select"
+                              conId="cmbEstadoLicEdit"
+                              conLen="col-lg-3"
+                              conTooltip="Seleccione estado de licencia"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.conductorEdit.estadoLicencia}">
+                        <f:selectItem itemLabel="ACTIVO" itemValue="ACTIVO"/>
+                        <f:selectItem itemLabel="INACTIVO" itemValue="INACTIVO"/>
+                    </an:input>
+                    
+                    <!-- CATEGORÍA LICENCIA -->
+                    <an:input cabValue="Categoría Licencia"
+                              comType="select"
+                              conId="cmbCategoriaLicEdit"
+                              conLen="col-lg-3"
+                              conTooltip="Seleccione categoría"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.conductorEdit.categoriaLicencia}">
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue=""/>
+                        <f:selectItem itemLabel="A-IIa" itemValue="A-IIa"/>
+                        <f:selectItem itemLabel="A-IIb" itemValue="A-IIb"/>
+                        <f:selectItem itemLabel="A-IIIa" itemValue="A-IIIa"/>
+                    </an:input>
+                </h:panelGroup>
+            </p:outputPanel>
+        </h:form>
+    </ui:define>
+</ui:composition>

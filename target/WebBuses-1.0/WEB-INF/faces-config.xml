@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<faces-config version="4.0"
+              xmlns="https://jakarta.ee/xml/ns/jakartaee"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facesconfig_4_0.xsd">
+    <navigation-rule>
+        <lifecycle>
+            <phase-listener>libreriaUdemsi.session.LastAccessListener</phase-listener>
+        </lifecycle>
+        <factory>
+            <exception-handler-factory>libreriaUdemsi.session.CustomExceptionHandlerFactory</exception-handler-factory>
+        </factory>
+        <from-view-id>*</from-view-id>
+        <navigation-case>
+            <from-outcome>acceso.ok</from-outcome>
+            <to-view-id>/bienvenido.xhtml</to-view-id>
+            <redirect/>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>acceso.error</from-outcome>
+            <to-view-id>/login.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>sesion.termino</from-outcome>
+            <to-view-id>/session.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>construccion.ok</from-outcome>
+            <to-view-id>/construccion.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <!--//////////////////////////////////////////////////////////////////-->
+        <!--//////////////Acceso del menu/////////////////////////////////////-->
+        
+        <!--CONDUCTORES-->
+        <navigation-case>
+            <from-outcome>conductores.registrar</from-outcome>
+            <to-view-id>/pages/conductores/RegistroConductores.xhtml</to-view-id>
+            <redirect />
+        </navigation-case> 
+        
+        <!--BUSES-->
+        <navigation-case>
+            <from-outcome>buses.registrar</from-outcome>
+            <to-view-id>/pages/buses/RegistroBuses.xhtml</to-view-id>
+            <redirect />
+        </navigation-case> 
+        <navigation-case>
+            <from-outcome>buses.listar</from-outcome>
+            <to-view-id>/pages/buses/ListaBuses.xhtml</to-view-id>
+            <redirect />
+        </navigation-case> 
+        
+        <!--ASIGNACION--> 
+        <navigation-case>
+            <from-outcome>asignaciones.registrar</from-outcome>
+            <to-view-id>/pages/asignaciones/RegistrarAsignaciones.xhtml</to-view-id>
+            <redirect />
+        </navigation-case> 
+        <navigation-case>
+            <from-outcome>asignaciones.listar</from-outcome>
+            <to-view-id>/pages/asignaciones/ListaAsignaciones.xhtml</to-view-id>
+            <redirect />
+        </navigation-case> 
+        
+        <!--SOLICITUD--> 
+        <navigation-case>
+            <from-outcome>solicitudes.registrar</from-outcome>
+            <to-view-id>/pages/solicitudes/RegistroSolicitudes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case> 
+    </navigation-rule>
+    <application>
+        <!-- Manejador global para la excepción ViewExpiredException -->
+        <error-page>
+            <exception-type>jakarta.faces.application.ViewExpiredException</exception-type>
+            <location>/login.xhtml</location>
+        </error-page>
+    </application>
+</faces-config>
+

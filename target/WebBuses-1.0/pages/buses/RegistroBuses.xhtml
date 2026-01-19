@@ -1,0 +1,321 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/plantilla/plantilla.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:an="http://java.sun.com/jsf/composite/componentes"
+                xmlns:f="jakarta.faces.core">
+    <f:metadata>
+        <f:viewAction action="#{busController.doIniciarRegistroBuses()}"/>
+    </f:metadata>
+    <ui:define name="content">
+        <div align="center" class="card-titulo mb-1">Registro de Buses</div>
+        <h:form id="frmPrincipal" class="form-horizontal h-100"  >
+            <p:growl id="growl" showDetail="true" life="4000" />
+            <p:outputPanel id="divPrincipal" class="card-contenido" layout="block">
+                <!-- ======================================================= -->
+                <!-- BLOQUE 2       -->
+                <!-- ======================================================= -->
+
+                <h:panelGroup id="pngListaRegistroBus" rendered="#{busController.blnListaRegistroBus}">
+                    <an:seccion comType="1" cabLabel="Buses">
+                        <an:button cmdValue="Nuevo"
+                                   cmdAction="#{busController.doBloqueRegistroBus}"
+                                   cmdTooltip="Registrar Bus"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-plus"/>
+                    </an:seccion>
+                    <div style="width:100%; height:1px; background:#fffffff; margin:20px 0;"></div>
+
+
+                    <!--muestra de tabla y opciones de tabla-->
+                    <an:table id="cdtBuses"
+                              cabId="dtBuses"
+                              cabValue="#{busController.lstBuses}"
+                              cabPaginator="false">
+
+                        <p:column width="50" headerText="Nro">
+                            <an:celda comType="indice"
+                                      optValue="#{row+1}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column  width="80" headerText="Acciones" class="text-center" >
+                            <an:button cmdType="link"
+                                       cmdIcon="fa fa-edit"
+                                       cmdTooltip="Editar"
+                                       cmdImmediate="true"
+                                       cmdUpdate="frmPrincipal:divPrincipal"
+                                       cmdAction="#{busController.doEditarBus(registro)}"/>
+
+                        </p:column>
+
+                        <p:column width="150" headerText="Modelo">
+                            <an:celda optValue="#{registro.modelo}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="120" headerText="Capacidad">
+                            <an:celda optValue="#{registro.capacidad}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <p:column width="120" headerText="Estado">
+                            <an:celda 
+                                comType="estado"
+                                optValue="#{registro.estado}"
+                                txtActivo="#{registro.estado eq 'disponible' ? 'TRUE' : 'FALSE'}"
+                                comAlign="text-center"
+                                txtClass="text-uppercase"/>
+                        </p:column>
+
+                        <p:column width="150" headerText="Placa">
+                            <an:celda optValue="#{registro.placa}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- MARCA -->
+                        <p:column width="150" headerText="Marca">
+                            <an:celda optValue="#{registro.marca}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- VIGENCIA SOAT -->
+                        <p:column width="160" headerText="Vigencia SOAT">
+                            <an:celda optValue="#{registro.vigenciaSoat}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- ESTADO SOAT -->
+                        <p:column width="130" headerText="Estado SOAT">
+                            <an:celda 
+                                comType="estado"
+                                optValue="#{registro.estadoSoat}"
+                                txtActivo="#{registro.estadoSoat eq 'ACTIVO' ? 'TRUE' : 'FALSE'}"
+                                comAlign="text-center"
+                                txtClass="text-uppercase"/>
+                        </p:column>
+
+                        <f:facet name="footer"/>
+                    </an:table>
+
+                </h:panelGroup>
+                <!-- ======================================================= -->
+                <!-- BLOQUE 3      -->
+                <!-- ======================================================= -->
+
+                <h:panelGroup id="pngProvisional" rendered="#{busController.blnBusquedaBus}">
+
+                    <an:seccion cabLabel="Datos del bus">
+
+                        <an:button cmdValue="Guardar"
+                                   cmdAction="#{busController.doGuardarBus}"
+                                   cmdTooltip="Guardar Registro"
+                                   cmdImmediate="false"
+                                   cmdUpdate="frmPrincipal:divPrincipal frmPrincipal:growl"
+                                   cmdIcon="fa fa-save"/>
+
+                        <an:button cmdValue="Cancelar"
+                                   cmdAction="#{busController.doCancelarRegistroBus()}"
+                                   cmdTooltip="Cancelar Registro"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-times"/>
+                    </an:seccion>
+
+                    <!-- ==================== DATOS DEL BUS ==================== -->
+                    <!-- PLACA -->
+                    <an:input cabValue="Placa"
+                              conId="txtPlaca"
+                              conLen="col-lg-4"
+                              conValue="#{busController.clsMsgBus.placa}"
+                              conRequired="false"/>
+                    <!-- ESTADO (FIJO EN REGISTRO) -->
+                    <an:label cabValue="Estado Bus"
+                              conLen="col-lg-4"
+                              conValue="DISPONIBLE"
+                              conClass="text-uppercase"/>
+                    <!-- MARCA -->
+                    <an:input cabValue="Marca"
+                              conId="txtMarca"
+                              conLen="col-lg-4"
+                              conValue="#{busController.clsMsgBus.marca}"/>
+                    <!-- MODELO -->
+                    <an:input cabValue="Modelo"
+                              conId="txtModelo"
+                              conLen="col-lg-4"
+                              conValue="#{busController.clsMsgBus.modelo}"
+                              conRequired="false"/>
+
+                    <!-- AÑO -->
+                    <an:input cabValue="Año"
+                              conId="txtAnio"
+                              conLen="col-lg-2"
+                              conValue="#{busController.clsMsgBus.anio}"
+                              conRequired="false"/>
+
+                    <!-- CAPACIDAD -->
+                    <an:input cabValue="Capacidad"
+                              conId="txtCapacidad"
+                              conLen="col-lg-2"
+                              conValue="#{busController.clsMsgBus.capacidad}"
+                              conRequired="false"/>
+
+                    <an:seccion cabLabel="Datos del SOAT"/>
+
+                    <!-- ==================== DATOS SOAT ==================== -->
+                    <!-- CÓDIGO DE PÓLIZA -->
+                    <an:input cabValue="Código de Póliza"
+                              conId="txtCodigoPoliza"
+                              conLen="col-lg-4"
+                              conValue="#{busController.clsMsgBus.codigoPoliza}"/>
+
+                    <!-- ASEGURADORA -->
+                    <an:input cabValue="Aseguradora"
+                              conId="txtAseguradora"
+                              conLen="col-lg-4"
+                              conValue="#{busController.clsMsgBus.aseguradora}"/>
+
+                    <an:input comType="fecha"
+                              cabValue="Vigencia SOAT"
+                              conId="dtVigenciaSoat"
+                              conLen="col-lg-3"
+                              conValue="#{busController.clsMsgBus.vigenciaSoat}"
+                              conTooltip="Fecha de vencimiento del SOAT"/>
+                    <!-- ESTADO SOAT (COMBO) -->
+                    <an:input cabValue="Estado SOAT"
+                              comType="select"
+                              conId="cmbEstadoSoat"
+                              conLen="col-lg-4"
+                              conTooltip="Seleccione el estado del SOAT"
+                              conRequired="true"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.clsMsgBus.estadoSoat}">
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue=""/>
+                        <f:selectItem itemLabel="ACTIVO" itemValue="ACTIVO"/>
+                        <f:selectItem itemLabel="INACTIVO" itemValue="INACTIVO"/>
+                    </an:input>
+                </h:panelGroup>
+                
+                <!-- ======================================================= -->
+                <!-- BLOQUE EDITAR BUS (NUEVO)                               -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngEditarBus" rendered="#{busController.blnEditarBus}">
+
+                    <an:seccion cabLabel="Edición de bus">
+
+                        <!-- GUARDAR -->
+                        <an:button cmdValue="Guardar"
+                                   cmdAction="#{busController.doActualizarBus}"
+                                   cmdTooltip="Guardar cambios"
+                                   cmdImmediate="false"
+                                   cmdUpdate="frmPrincipal:divPrincipal frmPrincipal:growl"
+                                   cmdIcon="fa fa-save"/>
+
+                        <!-- CANCELAR -->
+                        <an:button cmdValue="Cancelar"
+                                   cmdAction="#{busController.doCancelarEditarBus}"
+                                   cmdTooltip="Cancelar edición"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-times"/>
+                    </an:seccion>
+                    <!-- ==================== DATOS DEL BUS (EDITABLES) ==================== -->
+
+                    <!-- PLACA -->
+                    <an:input cabValue="Placa"
+                              conId="txtPlacaEdit"
+                              conLen="col-lg-4"
+                              conValue="#{busController.busEditar.placa}"
+                              conRequired="false"/>
+
+                    <!-- ESTADO -->
+                    <an:input cabValue="Estado Bus"
+                              comType="select"
+                              conId="cmbEstadoBusEdit"
+                              conLen="col-lg-4"
+                              conTooltip="Seleccione una opción"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.busEditar.estado}">
+                        <f:selectItem itemLabel="DISPONIBLE" itemValue="disponible"/>
+                        <f:selectItem itemLabel="USO" itemValue="uso"/>
+                        <f:selectItem itemLabel="MANTENIMIENTO" itemValue="mantenimiento"/>
+                    </an:input>
+
+                    <!-- MODELO -->
+                    <an:input cabValue="Modelo"
+                              conId="txtModeloEdit"
+                              conLen="col-lg-4"
+                              conValue="#{busController.busEditar.modelo}"
+                              conRequired="false"/>
+
+                    <!-- AÑO -->
+                    <an:input cabValue="Año"
+                              conId="txtAnioEdit"
+                              conLen="col-lg-2"
+                              conValue="#{busController.busEditar.anio}"
+                              conRequired="false"/>
+
+                    <!-- CAPACIDAD -->
+                    <an:input cabValue="Capacidad"
+                              conId="txtCapacidadEdit"
+                              conLen="col-lg-2"
+                              conValue="#{busController.busEditar.capacidad}"
+                              conRequired="false"/>
+
+                    <!-- ==================== DATOS SOAT (EDITABLES) ==================== -->
+
+                    <!-- MARCA -->
+                    <an:input cabValue="Marca"
+                              conId="txtMarcaEdit"
+                              conLen="col-lg-4"
+                              conValue="#{busController.busEditar.marca}"
+                              conRequired="false"/>
+
+                    <!-- CÓDIGO DE PÓLIZA -->
+                    <an:input cabValue="Código de Póliza"
+                              conId="txtCodigoPolizaEdit"
+                              conLen="col-lg-4"
+                              conValue="#{busController.busEditar.codigoPoliza}"
+                              conRequired="false"/>
+
+                    <!-- ASEGURADORA -->
+                    <an:input cabValue="Aseguradora"
+                              conId="txtAseguradoraEdit"
+                              conLen="col-lg-4"
+                              conValue="#{busController.busEditar.aseguradora}"
+                              conRequired="false"/>
+
+                    <!-- VIGENCIA SOAT -->
+                    <an:input comType="fecha"
+                              cabValue="Vigencia SOAT"
+                              conId="dtVigenciaSoatEdit"
+                              conLen="col-lg-3"
+                              conValue="#{busController.busEditar.vigenciaSoat}"/>
+
+
+                    <!-- ESTADO SOAT (EDITAR) -->
+                    <an:input cabValue="Estado SOAT"
+                              comType="select"
+                              conId="cmbEstadoSoatEdit"
+                              conLen="col-lg-4"
+                              conTooltip="Seleccione el estado del SOAT"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.busEditar.estadoSoat}">
+                        <f:selectItem itemLabel="ACTIVO" itemValue="ACTIVO"/>
+                        <f:selectItem itemLabel="INACTIVO" itemValue="INACTIVO"/>
+                    </an:input>
+                </h:panelGroup>
+            </p:outputPanel>
+        </h:form>
+    </ui:define>
+</ui:composition>
+

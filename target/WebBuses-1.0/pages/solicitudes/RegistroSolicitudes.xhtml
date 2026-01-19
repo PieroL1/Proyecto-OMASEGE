@@ -1,0 +1,462 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/plantilla/plantilla.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:an="http://java.sun.com/jsf/composite/componentes"
+                xmlns:f="jakarta.faces.core">
+
+    <f:metadata>
+        <f:viewAction action="#{busController.doIniciarRegistroSolicitudes()}"/>
+    </f:metadata>
+
+    <ui:define name="content">
+        <div align="center" class="card-titulo mb-1">Registro de Solicitudes</div>
+
+        <h:form id="frmPrincipal" class="form-horizontal h-100">
+            <p:growl id="growl" showDetail="true" life="4000" />
+
+            <p:outputPanel id="divPrincipal" class="card-contenido" layout="block">
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE 1: LISTA SOLICITUDES (solo tabla por ahora)      -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngListaSolicitudes" rendered="#{busController.blnListaSolicitudes}">
+
+                    <an:seccion comType="1" cabLabel="Solicitudes">
+                        <an:button cmdValue="Nuevo"
+                                   cmdAction="#{busController.doBloqueRegistroSolicitud}"
+                                   cmdTooltip="Registrar Solicitud"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-plus"/>
+
+                    </an:seccion>
+
+                    <div style="width:100%; height:1px; background:#fffffff; margin:20px 0;"></div>
+
+                    <an:table id="cdtSolicitudes"
+                              cabId="dtSolicitudes"
+                              cabValue="#{busController.lstSolicitudes}"
+                              cabPaginator="false">
+
+                        <p:column width="50" headerText="Nro">
+                            <an:celda comType="indice"
+                                      optValue="#{row+1}"
+                                      comAlign="text-center"/>
+                        </p:column>
+                        <p:column width="80" headerText="Acciones" class="text-center">
+                            <an:button cmdType="link"
+                                       cmdID="lnkEditSol"
+                                       cmdIcon="fa fa-edit"
+                                       cmdTooltip="Editar"
+                                       cmdImmediate="true"
+                                       cmdAction="#{busController.doEditarSolicitud(registro)}"
+                                       cmdUpdate="frmPrincipal:divPrincipal"/>
+                        </p:column>
+
+
+                        <!-- ESTADO -->
+                        <p:column width="130" headerText="Estado">
+                            <an:celda comType="estado"
+                                      optValue="#{registro.estadoSolicitud}"
+                                      txtActivo="#{registro.estadoSolicitud eq 'PENDIENTE' ? 'TRUE' : 'FALSE'}"
+                                      comAlign="text-center"
+                                      txtClass="text-uppercase"/>
+                        </p:column>
+
+                        <!-- FECHA SALIDA -->
+                        <p:column width="140" headerText="Fecha Salida">
+                            <an:celda optValue="#{registro.fechaSalida}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- DESTINO -->
+                        <p:column width="200" headerText="Destino">
+                            <an:celda optValue="#{registro.destino}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- PASAJEROS -->
+                        <p:column width="120" headerText="Pasajeros">
+                            <an:celda optValue="#{registro.cantidadPasajeros}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <!-- PROFESOR / SOLICITANTE -->
+                        <p:column width="220" headerText="Solicitante">
+                            <an:celda optValue="#{registro.ejbBsDrtPersonanatural.nombre} #{registro.ejbBsDrtPersonanatural.apPaterno} #{registro.ejbBsDrtPersonanatural.apMaterno}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+
+                        <!-- FECHA REGISTRO -->
+                        <p:column width="160" headerText="Fecha Registro">
+                            <an:celda optValue="#{registro.fechaRegistro}"
+                                      comAlign="text-center"/>
+                        </p:column>
+
+                        <f:facet name="footer"/>
+                    </an:table>
+
+                </h:panelGroup>
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE BUSQUEDA USUARIO (SOLICITUD)                     -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngRegisSol" rendered="#{busController.blnBusquedaSolicitud}">
+
+                    <an:seccion cabLabel="Busqueda de Usuario">
+
+                        <an:button 
+                            cmdValue="Buscar"
+                            cmdTooltip="Buscar Operacion"
+                            cmdIcon="fa fa-search-plus"
+                            cmdType="menu"
+                            cmdImmediate="true"
+                            cmdUpdate="frmPrincipal:pngRegisSol frmPrincipal:pngSolicitud"
+                            smValue1="DNI"
+                            smAction1="#{busController.doBuscarPorDni}"
+                            smValue2="Nombre"
+                            smAction2="#{busController.doBuscarPorNombre}"/>
+
+                    </an:seccion>
+
+                    <!-- INPUT BUSQUEDA (ID DEBE SER inpBusqueda) -->
+                    <an:input id="inpBusqueda"
+                              cabValue="Usuario"
+                              conId="txtUsuarioBusqueda"
+                              conValue="#{busController.strValor}"
+                              conLen="col-lg-4"
+                              opClass="d-flex"
+                              conClass="textoButton"
+                              conTooltip="Ingrese usuario y presione ENTER"
+                              conRequired="false">
+
+                        <f:facet name="extras">
+                            <an:button cmdType="exec"
+                                       cmdID="btBuscarPersonaSol"
+                                       cmdIcon="fa fa-search"
+                                       cmdValue=""
+                                       cmdOnStart=""
+                                       cmdOnComplete=""
+                                       cmdImmediate="true"
+                                       cmdAction="#{busController.doEjecutarBusquedaPersona}"
+                                       cmdUpdate="frmPrincipal:pngRegisSol"/>
+                        </f:facet>
+
+
+                    </an:input>
+
+                    <!-- COMBO RESULTADOS (SOLO SI HAY RESULTADOS) -->
+<h:panelGroup id="pngComboUsuariosSol" rendered="#{busController.blnMostrarComboUsuarios}">
+    <an:input cabValue="Seleccionar Usuario"
+              comType="select"
+              conId="cmbPersonasSol"
+              conValue="#{busController.idDirSeleccionado}"
+              conConverter="false"
+              conLen="col-lg-4"
+              conTooltip="Seleccione una opción"
+              conRequired="false">
+
+        <f:selectItems value="#{busController.lstPersonasEncontradas}"
+                       var="p"
+                       itemValue="#{p.idDir}"
+                       itemLabel="#{p.apPaterno} #{p.apMaterno}, #{p.nombre}"/>
+
+        <p:ajax event="change"
+                listener="#{busController.doSeleccionarPersona}"
+                update="frmPrincipal:divPrincipal"/>
+    </an:input>
+</h:panelGroup>
+
+
+                </h:panelGroup>
+
+
+
+                <!-- ======================================================= -->
+                <!-- BLOQUE SOLICITUD  (Guardar Nuevo)                       -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngSolicitud" rendered="#{busController.blnRegistroSolicitud}">
+
+                    <an:seccion cabLabel="Registro de solicitud">
+
+                        <an:button cmdValue="Guardar"
+                                   cmdAction="#{busController.doGuardarSolicitud}"
+                                   cmdTooltip="Guardar Solicitud"
+                                   cmdImmediate="false"
+                                   cmdUpdate="frmPrincipal:divPrincipal frmPrincipal:growl"
+                                   cmdIcon="fa fa-save"/>
+
+                        <an:button cmdValue="Cancelar"
+                                   cmdAction="#{busController.doCancelarSolicitud}"
+                                   cmdTooltip="Cancelar Solicitud"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-times"/>
+                    </an:seccion>
+
+                    <!-- ===== DATOS DEL SOLICITANTE (solo lectura) ===== -->
+                    <an:label cabValue="Nombres"
+                              conLen="col-lg-4"
+                              conValue="#{busController.txtNombres}"/>
+
+                    <an:label cabValue="Apellidos"
+                              conLen="col-lg-4"
+                              conValue="#{busController.txtApellidos}"/>
+
+                    <an:label cabValue="DNI"
+                              conLen="col-lg-2"
+                              conValue="#{busController.txtDni}"/>
+
+                    <!-- ===== CAMPOS SOLICITUD ===== -->
+
+                    <!-- ESCUELA (COMBO) -->
+                    <an:input cabValue="Escuela"
+                              comType="select"
+                              conId="cmbEscuela"
+                              conLen="col-lg-6"
+                              conTooltip="Seleccione una escuela"
+                              conRequired="true"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.idEscuelaSeleccionada}">
+
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue=""/>
+
+                        <f:selectItems value="#{busController.lstEscuelas}"
+                                       var="e"
+                                       itemValue="#{e.idEscuela}"
+                                       itemLabel="#{e.nombre}"/>
+                    </an:input>
+
+
+                    <!-- FECHA SALIDA -->
+                    <an:input comType="fecha"
+                              cabValue="Fecha de salida"
+                              conId="dtFechaSalida"
+                              conLen="col-lg-3"
+                              conValue="#{busController.clsMsgSolicitud.fechaSalida}"
+                              conTooltip="Fecha de salida"/>
+
+                    <!-- DESTINO -->
+                    <an:input cabValue="Destino"
+                              conId="txtDestino"
+                              conLen="col-lg-6"
+                              conValue="#{busController.clsMsgSolicitud.destino}"
+                              conRequired="false"/>
+
+                    <!-- CANTIDAD PASAJEROS -->
+                    <an:input cabValue="Cantidad de pasajeros"
+                              conId="txtCantPasajeros"
+                              conLen="col-lg-3"
+                              conValue="#{busController.clsMsgSolicitud.cantidadPasajeros}"
+                              conRequired="false"/>
+
+                    <!-- ESTADO SOLICITUD (FIJO EN REGISTRO) -->
+                    <an:label cabValue="Estado Solicitud"
+                              conLen="col-lg-3"
+                              conValue="PENDIENTE"
+                              conClass="text-uppercase"/>
+
+                    <!-- ===== CARGA DE PARTICIPANTES (CSV) ===== -->
+                    <an:seccion comType="2" cabLabel="Lista de Participantes (Opcional)"/>
+
+                    <h:panelGroup id="pngParticipantesNuevo">
+
+                        <div style="margin-top: 15px; margin-bottom: 10px;">
+                            <div class="row">
+                                <div class="col-lg-3">
+                                    <an:button cmdType="carga"
+                                               cmdListener="#{busController.doCargarCsvParticipantes}"
+                                               cmdValue="Cargar CSV"
+                                               cmdUpdate="frmPrincipal:pngParticipantesNuevo frmPrincipal:growl"/>
+                                </div>
+                                <div class="col-lg-4" style="padding-top: 8px;">
+                                    <h:outputText value="#{busController.nombreArchivoCsv}" 
+                                                  style="color: #28a745; font-weight: bold;"
+                                                  rendered="#{not empty busController.nombreArchivoCsv}"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de participantes cargados -->
+                        <h:panelGroup rendered="#{not empty busController.lstParticipantesTemp}">
+                            <an:table id="cdtParticipantes"
+                                      cabId="dtParticipantes"
+                                      cabValue="#{busController.lstParticipantesTemp}"
+                                      cabPaginator="true">
+
+                                <p:column width="100" headerText="Código">
+                                    <an:celda optValue="#{registro.codigo}" comAlign="text-center"/>
+                                </p:column>
+
+                                <p:column headerText="Nombre">
+                                    <an:celda optValue="#{registro.encontrado ? (registro.nombre.concat(' ').concat(registro.apPaterno != null ? registro.apPaterno : '').concat(' ').concat(registro.apMaterno != null ? registro.apMaterno : '')) : 'No encontrado en BD'}" 
+                                              comAlign="text-left"/>
+                                </p:column>
+
+                                <p:column width="120" headerText="Estado">
+                                    <an:celda comType="estado"
+                                              optValue="#{registro.encontrado ? 'ENCONTRADO' : 'NO ENCONTRADO'}"
+                                              txtActivo="#{registro.encontrado ? 'TRUE' : 'FALSE'}"
+                                              comAlign="text-center"/>
+                                </p:column>
+
+                                <f:facet name="footer"/>
+                            </an:table>
+                        </h:panelGroup>
+                    </h:panelGroup>
+
+                </h:panelGroup>
+                <!-- ======================================================= -->
+                <!-- BLOQUE EDITAR SOLICITUD                                 -->
+                <!-- ======================================================= -->
+                <h:panelGroup id="pngEditarSolicitud" rendered="#{busController.blnEditarSolicitud}">
+
+                    <an:seccion cabLabel="Edición de solicitud">
+
+                        <!-- GUARDAR -->
+                        <an:button cmdValue="Guardar"
+                                   cmdAction="#{busController.doActualizarSolicitud}"
+                                   cmdTooltip="Guardar cambios"
+                                   cmdImmediate="false"
+                                   cmdUpdate="frmPrincipal:divPrincipal frmPrincipal:growl"
+                                   cmdIcon="fa fa-save"/>
+
+                        <!-- CANCELAR -->
+                        <an:button cmdValue="Cancelar"
+                                   cmdAction="#{busController.doCancelarEdicionSolicitud}"
+                                   cmdTooltip="Cancelar edición"
+                                   cmdImmediate="true"
+                                   cmdUpdate="frmPrincipal:divPrincipal"
+                                   cmdIcon="fa fa-times"/>
+                    </an:seccion>
+
+                    <!-- LABELS SOLO LECTURA (SOLICITANTE) -->
+                    <an:label cabValue="Nombres"
+                              conLen="col-lg-4"
+                              conValue="#{busController.txtNombres}"/>
+
+                    <an:label cabValue="Apellidos"
+                              conLen="col-lg-4"
+                              conValue="#{busController.txtApellidos}"/>
+
+                    <an:label cabValue="DNI"
+                              conLen="col-lg-2"
+                              conValue="#{busController.txtDni}"/>
+
+                    <!-- INPUTS EDITABLES -->
+
+                    <!-- FECHA SALIDA -->
+                    <an:input comType="fecha"
+                              cabValue="Fecha salida"
+                              conId="dtFechaSalidaEdit"
+                              conLen="col-lg-3"
+                              conValue="#{busController.solicitudEdit.fechaSalida}"
+                              conTooltip="Fecha programada de salida"/>
+
+                    <!-- DESTINO -->
+                    <an:input cabValue="Destino"
+                              conId="txtDestinoEdit"
+                              conLen="col-lg-5"
+                              conValue="#{busController.solicitudEdit.destino}"
+                              conRequired="false"/>
+
+                    <!-- PASAJEROS -->
+                    <an:input cabValue="Cantidad pasajeros"
+                              conId="txtPasajerosEdit"
+                              conLen="col-lg-2"
+                              conValue="#{busController.solicitudEdit.cantidadPasajeros}"
+                              conRequired="false"/>
+
+                    <!-- ESTADO SOLICITUD -->
+                    <an:input cabValue="Estado solicitud"
+                              comType="select"
+                              conId="cmbEstadoSolEdit"
+                              conLen="col-lg-3"
+                              conTooltip="Seleccione una opción"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.solicitudEdit.estadoSolicitud}">
+                        <f:selectItem itemLabel="PENDIENTE" itemValue="PENDIENTE"/>
+                        <f:selectItem itemLabel="CANCELADO" itemValue="CANCELADO"/>
+                    </an:input>
+
+                    <!-- ESCUELA (COMBO) -->
+                    <an:input cabValue="Escuela"
+                              comType="select"
+                              conId="cmbEscuelaEdit"
+                              conLen="col-lg-6"
+                              conTooltip="Seleccione una escuela"
+                              conRequired="false"
+                              conSelectItem="false"
+                              conConverter="false"
+                              conValue="#{busController.idEscuelaSeleccionada}">
+                        <f:selectItem itemLabel="- SELECCIONE -" itemValue="#{null}"/>
+                        <f:selectItems value="#{busController.lstEscuelas}"
+                                       var="e"
+                                       itemLabel="#{e.nombre}"
+                                       itemValue="#{e.idEscuela}"/>
+                    </an:input>
+
+                    <!-- ===== CARGA DE PARTICIPANTES (CSV) - EDICION ===== -->
+                    <an:seccion comType="2" cabLabel="Lista de Participantes (Opcional)"/>
+
+                    <h:panelGroup id="pngParticipantesEdit">
+
+                        <div style="margin-top: 15px; margin-bottom: 10px;">
+                            <div class="row">
+                                <div class="col-lg-3">
+                                    <an:button cmdType="carga"
+                                               cmdListener="#{busController.doCargarCsvParticipantes}"
+                                               cmdValue="Cargar CSV"
+                                               cmdUpdate="frmPrincipal:pngParticipantesEdit frmPrincipal:growl"/>
+                                </div>
+                                <div class="col-lg-4" style="padding-top: 8px;">
+                                    <h:outputText value="#{busController.nombreArchivoCsv}" 
+                                                  style="color: #28a745; font-weight: bold;"
+                                                  rendered="#{not empty busController.nombreArchivoCsv}"/>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Tabla de participantes cargados -->
+                        <h:panelGroup rendered="#{not empty busController.lstParticipantesTemp}">
+                            <an:table id="cdtParticipantesEdit"
+                                      cabId="dtParticipantesEdit"
+                                      cabValue="#{busController.lstParticipantesTemp}"
+                                      cabPaginator="true">
+
+                                <p:column width="100" headerText="Código">
+                                    <an:celda optValue="#{registro.codigo}" comAlign="text-center"/>
+                                </p:column>
+
+                                <p:column headerText="Nombre">
+                                    <an:celda optValue="#{registro.encontrado ? (registro.nombre.concat(' ').concat(registro.apPaterno != null ? registro.apPaterno : '').concat(' ').concat(registro.apMaterno != null ? registro.apMaterno : '')) : 'No encontrado en BD'}" 
+                                              comAlign="text-left"/>
+                                </p:column>
+
+                                <p:column width="120" headerText="Estado">
+                                    <an:celda comType="estado"
+                                              optValue="#{registro.encontrado ? 'ENCONTRADO' : 'NO ENCONTRADO'}"
+                                              txtActivo="#{registro.encontrado ? 'TRUE' : 'FALSE'}"
+                                              comAlign="text-center"/>
+                                </p:column>
+
+                                <f:facet name="footer"/>
+                            </an:table>
+                        </h:panelGroup>
+                    </h:panelGroup>
+
+                </h:panelGroup>
+
+            </p:outputPanel>
+        </h:form>
+    </ui:define>
+</ui:composition>
